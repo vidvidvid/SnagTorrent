@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @Environment(TorrentStore.self) private var store
+    @Bindable var store: TorrentStore
     @FocusState private var searchFocused: Bool
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
     @State private var showingAddSheet = false
@@ -13,7 +13,6 @@ struct ContentView: View {
     private var visibleTorrents: [TorrentSummary] { store.visibleTorrents }
 
     var body: some View {
-        @Bindable var store = store
         VStack(spacing: 0) {
             content
             Divider()
@@ -23,7 +22,7 @@ struct ContentView: View {
         .searchable(text: $store.searchText, placement: .toolbar, prompt: "Search torrents")
         .searchFocused($searchFocused)
         .inspector(isPresented: $store.showInspector) {
-            InspectorView(torrent: store.selectedTorrent)
+            InspectorView(store: store, torrent: store.selectedTorrent)
                 .inspectorColumnWidth(min: 280, ideal: 320, max: 460)
         }
         .onReceive(NotificationCenter.default.publisher(for: .snagFocusSearch)) { _ in
@@ -39,8 +38,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: Binding(get: { store.addFlow != nil }, set: { if !$0 { store.cancelAdd() } })) {
             if let flow = store.addFlow {
-                FilePickerSheet(flow: flow)
-                    .environment(store)
+                FilePickerSheet(store: store, flow: flow)
                     .interactiveDismissDisabled()
             }
         }
@@ -106,8 +104,7 @@ struct ContentView: View {
     }
 
     private var table: some View {
-        @Bindable var store = store
-        return Table(visibleTorrents, selection: $store.selection, sortOrder: $store.sortOrder) {
+        Table(visibleTorrents, selection: $store.selection, sortOrder: $store.sortOrder) {
             TableColumn("Name", value: \.name) { torrent in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(torrent.name)
@@ -185,7 +182,8 @@ struct ContentView: View {
             .alignment(.trailing)
 
             TableColumn("") { torrent in
-                RowActions(torrent: torrent, requestDelete: { pendingDelete = $0 })
+                // Recycled table cells can be laid out without the window's environment.
+                RowActions(store: store, torrent: torrent, requestDelete: { pendingDelete = $0 })
             }
             .width(124)
         }
@@ -248,7 +246,6 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        @Bindable var store = store
         ToolbarItem(placement: .navigation) {
             Picker("Filter", selection: $store.filter) {
                 ForEach(StatusFilter.allCases) { Text($0.rawValue).tag($0) }
@@ -386,7 +383,7 @@ struct ProgressBar: View {
 
 /// Icon buttons at the trailing end of each row.
 struct RowActions: View {
-    @Environment(TorrentStore.self) private var store
+    let store: TorrentStore
     let torrent: TorrentSummary
     let requestDelete: (TorrentSummary) -> Void
 

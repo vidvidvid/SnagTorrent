@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Trailing details pane for the selected torrent: stats, error, and per-file progress.
 struct InspectorView: View {
-    @Environment(TorrentStore.self) private var store
+    let store: TorrentStore
     let torrent: TorrentSummary?
 
     var body: some View {
@@ -98,7 +98,7 @@ struct InspectorView: View {
                 Text("Waiting for metadata…").font(.callout).foregroundStyle(.secondary)
             }
             ForEach(Array(torrent.files.enumerated()), id: \.offset) { index, file in
-                FileRow(torrent: torrent, index: index, file: file)
+                FileRow(store: store, torrent: torrent, index: index, file: file)
             }
         }
     }
@@ -114,7 +114,7 @@ struct InspectorView: View {
 }
 
 private struct FileRow: View {
-    @Environment(TorrentStore.self) private var store
+    let store: TorrentStore
     let torrent: TorrentSummary
     let index: Int
     let file: FileSummary

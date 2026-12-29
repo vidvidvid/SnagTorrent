@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Shown before every download: lists the torrent's files and lets the user pick which to get.
 struct FilePickerSheet: View {
-    @Environment(TorrentStore.self) private var store
+    let store: TorrentStore
     let flow: TorrentStore.AddFlow
     @State private var selected: Set<Int> = []
     @State private var loadedHash: String?

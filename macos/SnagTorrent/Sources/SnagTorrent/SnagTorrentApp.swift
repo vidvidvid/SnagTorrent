@@ -9,16 +9,14 @@ struct SnagTorrentApp: App {
 
     var body: some Scene {
         Window("SnagTorrent", id: "main") {
-            ContentView()
-                .environment(store)
+            ContentView(store: store)
                 .frame(minWidth: 1160, minHeight: 360)
                 .onAppear { store.start() }
         }
         .defaultSize(width: 1240, height: 560)
         .windowToolbarStyle(.unified(showsTitle: false))
         Settings {
-            SettingsView()
-                .environment(store)
+            SettingsView(store: store)
         }
         .commands {
             CommandGroup(replacing: .newItem) {

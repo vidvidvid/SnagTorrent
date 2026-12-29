@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(TorrentStore.self) private var store
+    let store: TorrentStore
     @AppStorage(TorrentStore.notifyWhenDoneKey) private var notifyWhenDone = true
     @AppStorage(TorrentStore.stopDaemonOnQuitKey) private var stopDaemonOnQuit = false
 
